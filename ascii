@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+from PIL import Image
+import sys
+caminho = sys.argv[1]
+img = Image.open(caminho).convert("L")
+
+nova_largura = 100
+proporcao = img.height / img.width
+nova_altura = int(nova_largura * proporcao * 0.5)
+
+img = img.resize((nova_largura, nova_altura))
+
+largura, altura = img.size
+pixels = img.load()
+
+vizinhos = [
+    (-1, -1), (0, -1), (1, -1),
+    (-1,  0),          (1,  0),
+    (-1,  1), (0,  1), (1,  1)
+]
+
+for y in range(altura):
+    for x in range(largura):
+
+        valor = pixels[x, y]
+
+        if valor < 120:
+
+            borda = False
+
+            cx = 0
+            cy = 0
+            cd1 = 0
+            cd2 = 0
+
+            for dx, dy in vizinhos:
+                fx = x + dx
+                fy = y + dy
+
+                if 0 <= fx < largura and 0 <= fy < altura:
+                    v = pixels[fx, fy]
+
+                    if v > 150:
+                        borda = True
+
+                    if v < 120:
+                        if dy == 0:
+                            cx += 1
+                        elif dx == 0:
+                            cy += 1
+                        elif dx == dy:
+                            cd1 += 1
+                        else:
+                            cd2 += 1
+
+            if not borda:
+                print(" ", end="")
+                continue
+
+            if cy > cx and cy > cd1 and cy > cd2:
+                print("|", end="")
+            elif cx > cy and cx > cd1 and cx > cd2:
+                print("-", end="")
+            elif cd1 > cd2:
+                print("\\", end="")
+            elif cd2 > cd1:
+                print("/", end="")
+            else:
+                print("#", end="")
+
+        else:
+            print(" ", end="")
+
+    print()
+
